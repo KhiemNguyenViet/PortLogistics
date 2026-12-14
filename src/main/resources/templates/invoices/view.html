@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head><title>Chi tiết hóa đơn</title></head>
+<body>
+<section>
+  <div class="page-head no-print">
+    <a class="btn btn-outline-secondary" th:href="@{/invoices}">← Danh sách</a>
+    <div class="d-flex gap-2">
+      <button class="btn btn-outline-dark" onclick="window.print()"><i class="bi bi-printer"></i> In</button>
+      <th:block th:if="${inv.status.name() == 'DRAFT'}">
+        <form th:action="@{'/invoices/' + ${inv.id} + '/status'}" method="post" class="m-0"><input type="hidden" name="to" value="ISSUED"><button class="btn btn-primary">Phát hành</button></form>
+        <form th:action="@{'/invoices/' + ${inv.id} + '/delete'}" method="post" class="m-0" onsubmit="return confirm('Xóa hóa đơn nháp?')"><button class="btn btn-outline-danger">Xóa</button></form>
+      </th:block>
+      <th:block th:if="${inv.status.name() == 'ISSUED'}">
+        <form th:action="@{'/invoices/' + ${inv.id} + '/status'}" method="post" class="m-0"><input type="hidden" name="to" value="PAID"><button class="btn btn-success">Đã thanh toán</button></form>
+        <form th:action="@{'/invoices/' + ${inv.id} + '/status'}" method="post" class="m-0"><input type="hidden" name="to" value="CANCELLED"><button class="btn btn-outline-danger">Hủy</button></form>
+      </th:block>
+    </div>
+  </div>
+
+  <div class="card p-4">
+    <div class="d-flex justify-content-between">
+      <div><h4 class="mb-0">HÓA ĐƠN DỊCH VỤ CẢNG</h4><div class="text-muted">Số: <b th:text="${inv.invoiceNo}"></b></div></div>
+      <div class="text-end"><span class="badge fs-6 text-bg-secondary" th:text="${inv.status}"></span>
+        <div class="text-muted mt-1">Ngày lập: <span th:text="${#temporals.format(inv.issueDate, 'dd/MM/yyyy')}"></span></div>
+        <div class="text-muted">Hạn thanh toán: <span th:text="${#temporals.format(inv.dueDate, 'dd/MM/yyyy')}"></span></div></div>
+    </div>
+    <hr>
+    <div class="row mb-3">
+      <div class="col-md-6"><div class="text-muted">Khách hàng</div><b th:text="${inv.customer.name}"></b>
+        <div th:text="${inv.customer.address}"></div><div th:if="${inv.customer.taxCode != null}" th:text="'MST: ' + ${inv.customer.taxCode}"></div></div>
+      <div class="col-md-6"><div class="text-muted">Lô hàng</div><b th:text="${inv.shipment != null ? inv.shipment.blNo : '-'}"></b></div>
+    </div>
+    <table class="table">
+      <thead><tr><th>#</th><th>Diễn giải</th><th class="text-end">SL</th><th class="text-end">Đơn giá</th><th class="text-end">Thành tiền</th></tr></thead>
+      <tbody>
+        <tr th:each="it, st : ${inv.items}">
+          <td th:text="${st.count}"></td>
+          <td th:text="${it.description}"></td>
+          <td class="text-end" th:text="${#numbers.formatDecimal(it.quantity, 1, 'POINT', 0, 'COMMA')}"></td>
+          <td class="text-end" th:text="${#numbers.formatDecimal(it.unitPrice, 1, 'POINT', 0, 'COMMA')}"></td>
+          <td class="text-end" th:text="${#numbers.formatDecimal(it.amount, 1, 'POINT', 0, 'COMMA')}"></td>
+        </tr>
+      </tbody>
+      <tfoot><tr><th colspan="4" class="text-end">TỔNG CỘNG (VNĐ)</th>
+        <th class="text-end fs-5" th:text="${#numbers.formatDecimal(inv.total, 1, 'POINT', 0, 'COMMA')}"></th></tr></tfoot>
+    </table>
+    <div class="text-muted small">Lập bởi: <span th:text="${inv.createdBy}"></span></div>
+  </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head><title>Sơ đồ bãi</title></head>
+<body>
+<section>
+  <div class="page-head"><h4 class="m-0"><i class="bi bi-grid-3x3-gap"></i> Sơ đồ bãi container</h4>
+    <div class="small">
+      <span class="badge" style="background:#b9e3c4;color:#000">Trống</span>
+      <span class="badge" style="background:#f2c27b;color:#000">Có container</span>
+      <span class="badge" style="background:#aac4f5;color:#000">Đặt trước</span>
+      <span class="badge text-bg-secondary">Khóa</span>
+    </div></div>
+
+  <div class="row g-3 mb-3 no-print">
+    <div class="col-lg-4"><form class="card p-3 h-100" method="post" th:action="@{/yard/discharge}">
+      <h6><i class="bi bi-box-arrow-in-down"></i> Dỡ từ tàu xuống bãi</h6>
+      <select name="containerId" class="form-select mb-2" required>
+        <option value="">-- Container chờ dỡ --</option>
+        <option th:each="c : ${incoming}" th:value="${c.id}" th:text="${c.containerNo + ' (' + c.type.code + ' - ' + c.status + ')'}"></option>
+      </select>
+      <select name="slotId" class="form-select mb-2" required>
+        <option value="">-- Ô bãi trống --</option>
+        <option th:each="s : ${emptySlots}" th:value="${s.id}" th:text="${s.label}"></option>
+      </select>
+      <button class="btn btn-primary mt-auto">Dỡ xuống bãi</button>
+    </form></div>
+    <div class="col-lg-4"><form class="card p-3 h-100" method="post" th:action="@{/yard/move}">
+      <h6><i class="bi bi-arrows-move"></i> Chuyển ô trong bãi</h6>
+      <select name="containerId" class="form-select mb-2" required>
+        <option value="">-- Container trong bãi --</option>
+        <option th:each="c : ${inYard}" th:value="${c.id}" th:text="${c.containerNo + ' @ ' + (c.currentSlot != null ? c.currentSlot.label : '')}"></option>
+      </select>
+      <select name="slotId" class="form-select mb-2" required>
+        <option value="">-- Ô đích (trống) --</option>
+        <option th:each="s : ${emptySlots}" th:value="${s.id}" th:text="${s.label}"></option>
+      </select>
+      <button class="btn btn-primary mt-auto">Chuyển ô</button>
+    </form></div>
+    <div class="col-lg-4"><form class="card p-3 h-100" method="post" th:action="@{/yard/load}">
+      <h6><i class="bi bi-box-arrow-up"></i> Xếp lên tàu (hàng xuất)</h6>
+      <select name="containerId" class="form-select mb-2" required>
+        <option value="">-- Container trong bãi --</option>
+        <option th:each="c : ${inYard}" th:value="${c.id}" th:text="${c.containerNo + ' @ ' + (c.currentSlot != null ? c.currentSlot.label : '')}"></option>
+      </select>
+      <div class="form-text mb-2">Lô hàng xuất phải được thông quan trước khi xếp lên tàu.</div>
+      <button class="btn btn-warning mt-auto">Xếp lên tàu</button>
+    </form></div>
+  </div>
+
+  <div class="card mb-3" th:each="e : ${grid}">
+    <div class="card-header bg-white d-flex justify-content-between">
+      <span><b th:text="${e.key.label}"></b> <span class="badge text-bg-info" th:text="${e.key.type}"></span></span>
+      <span th:text="${e.value.?[status.name() == 'OCCUPIED'].size()} + ' / ' + ${e.value.size()} + ' ô đang dùng'"></span>
+    </div>
+    <div class="card-body">
+      <div class="text-muted" th:if="${#lists.isEmpty(e.value)}">Bãi chưa có ô nào. Thêm ở menu Danh mục → Ô bãi.</div>
+      <div class="slot-grid">
+        <div class="slot" th:each="s : ${e.value}" th:classappend="${'slot-' + s.status.name().toLowerCase()}" th:title="${s.label}">
+          <div class="slot-id" th:text="${s.block + '-' + s.bay + '-' + s.rowNo + '-' + s.tier}"></div>
+          <div class="slot-c" th:text="${bySlot.get(s.id)?.containerNo}"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</body>
+</html>

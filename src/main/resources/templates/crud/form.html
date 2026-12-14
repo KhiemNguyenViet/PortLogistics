@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head><title th:text="${title}">Biểu mẫu</title></head>
+<body>
+<section>
+  <div class="page-head">
+    <h4 class="m-0" th:text="${(entity.id == null ? 'Thêm mới: ' : 'Chỉnh sửa: ') + title}"></h4>
+  </div>
+  <form class="card p-3" method="post" th:action="@{${path} + '/save'}">
+    <input type="hidden" name="id" th:value="${entity.id}">
+    <input type="hidden" name="returnUrl" th:if="${returnUrl != null}" th:value="${returnUrl}">
+    <div class="row">
+      <div class="col-md-6 mb-3" th:each="f : ${fields}" th:switch="${f.type()}">
+
+        <div th:case="'check'" class="form-check mt-4">
+          <input type="checkbox" class="form-check-input" value="true" th:id="${f.name()}" th:name="${f.name()}"
+                 th:checked="${@crudHelper.raw(entity, f.name()) == 'true'}">
+          <label class="form-check-label" th:for="${f.name()}" th:text="${f.label()}"></label>
+        </div>
+
+        <th:block th:case="'select'">
+          <label class="form-label" th:text="${f.label()}"></label>
+          <select class="form-select" th:name="${f.name()}" th:required="${f.required()}">
+            <option value="">-- Chọn --</option>
+            <option th:each="o : ${f.options()}" th:value="${o[0]}" th:text="${o[1]}"
+                    th:selected="${o[0] == @crudHelper.raw(entity, f.name())}"></option>
+          </select>
+        </th:block>
+
+        <th:block th:case="'area'">
+          <label class="form-label" th:text="${f.label()}"></label>
+          <textarea class="form-control" rows="3" th:name="${f.name()}" th:required="${f.required()}"
+                    th:text="${@crudHelper.raw(entity, f.name())}"></textarea>
+        </th:block>
+
+        <th:block th:case="*">
+          <label class="form-label" th:text="${f.label()}"></label>
+          <input class="form-control" step="any" th:type="${f.type()}" th:name="${f.name()}" th:required="${f.required()}"
+                 th:value="${f.type() == 'password' ? '' : @crudHelper.raw(entity, f.name())}">
+        </th:block>
+      </div>
+    </div>
+    <div class="d-flex gap-2">
+      <button class="btn btn-primary"><i class="bi bi-save"></i> Lưu</button>
+      <a class="btn btn-outline-secondary" th:href="${returnUrl != null ? returnUrl : path}">Hủy</a>
+    </div>
+  </form>
+</section>
+</body>
+</html>

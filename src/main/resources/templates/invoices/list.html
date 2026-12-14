@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head><title>Hóa đơn</title></head>
+<body>
+<section>
+  <div class="page-head">
+    <h4 class="m-0"><i class="bi bi-receipt"></i> Hóa đơn</h4>
+    <form class="d-flex gap-2" method="post" th:action="@{/invoices/generate}">
+      <select name="shipmentId" class="form-select" style="min-width:260px" required>
+        <option value="">-- Chọn lô hàng để lập hóa đơn --</option>
+        <option th:each="s : ${shipments}" th:value="${s.id}" th:text="${s.blNo + ' - ' + s.consignee.name}"></option>
+      </select>
+      <button class="btn btn-success text-nowrap">Lập hóa đơn</button>
+    </form>
+  </div>
+  <div class="card"><div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Số HĐ</th><th>Khách hàng</th><th>Lô hàng</th><th>Ngày lập</th><th>Hạn TT</th><th class="text-end">Tổng tiền (VNĐ)</th><th>Trạng thái</th><th></th></tr></thead>
+      <tbody>
+        <tr th:if="${#lists.isEmpty(rows)}"><td colspan="8" class="text-center text-muted py-4">Chưa có hóa đơn</td></tr>
+        <tr th:each="i : ${rows}">
+          <td><b th:text="${i.invoiceNo}"></b></td>
+          <td th:text="${i.customer.name}"></td>
+          <td th:text="${i.shipment != null ? i.shipment.blNo : ''}"></td>
+          <td th:text="${#temporals.format(i.issueDate, 'dd/MM/yyyy')}"></td>
+          <td th:text="${#temporals.format(i.dueDate, 'dd/MM/yyyy')}"></td>
+          <td class="text-end" th:text="${#numbers.formatDecimal(i.total, 1, 'POINT', 0, 'COMMA')}"></td>
+          <td><span class="badge" th:classappend="${i.status.name() == 'PAID' ? 'text-bg-success' : (i.status.name() == 'ISSUED' ? 'text-bg-warning' : (i.status.name() == 'CANCELLED' ? 'text-bg-dark' : 'text-bg-secondary'))}" th:text="${i.status}"></span></td>
+          <td class="text-end"><a class="btn btn-sm btn-outline-primary" th:href="@{'/invoices/' + ${i.id}}"><i class="bi bi-eye"></i> Xem</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div></div>
+</section>
+</body>
+</html>

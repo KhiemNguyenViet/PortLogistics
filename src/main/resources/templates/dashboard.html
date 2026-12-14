@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head><title>Dashboard</title></head>
+<body>
+<section>
+  <div class="page-head"><h4 class="m-0"><i class="bi bi-speedometer2"></i> Tổng quan hoạt động cảng</h4></div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-md-3"><div class="card kpi p-3"><div class="text-muted">Container trong bãi</div><div class="v" th:text="${kContainersInYard}">0</div></div></div>
+    <div class="col-md-3"><div class="card kpi p-3"><div class="text-muted">Tổng số lô hàng</div><div class="v" th:text="${kShipments}">0</div></div></div>
+    <div class="col-md-3"><div class="card kpi p-3"><div class="text-muted">Mức lấp đầy bãi</div><div class="v"><span th:text="${kOccupancy}">0</span>%</div></div></div>
+    <div class="col-md-3"><div class="card kpi p-3"><div class="text-muted">Doanh thu đã thu / chờ thu (VNĐ)</div>
+      <div class="v fs-5"><span class="text-success" th:text="${#numbers.formatDecimal(kPaid, 1, 'POINT', 0, 'COMMA')}">0</span>
+        / <span class="text-warning" th:text="${#numbers.formatDecimal(kUnpaid, 1, 'POINT', 0, 'COMMA')}">0</span></div></div></div>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-md-4"><div class="card p-3"><h6>Container theo trạng thái</h6><canvas id="chC" height="220"></canvas></div></div>
+    <div class="col-md-4"><div class="card p-3"><h6>Mức lấp đầy từng bãi (%)</h6><canvas id="chY" height="220"></canvas></div></div>
+    <div class="col-md-4"><div class="card p-3"><h6>Doanh thu theo tháng (VNĐ)</h6><canvas id="chR" height="220"></canvas></div></div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-md-4"><div class="card p-3 h-100">
+      <h6><i class="bi bi-water"></i> Chuyến tàu sắp tới</h6>
+      <table class="table table-sm mb-0">
+        <tr th:each="v : ${voyages}"><td th:text="${v.voyageNo}"></td><td th:text="${v.vessel.name}"></td>
+          <td th:text="${#temporals.format(v.eta, 'dd/MM HH:mm')}"></td><td><span class="badge text-bg-secondary" th:text="${v.status}"></span></td></tr>
+        <tr th:if="${#lists.isEmpty(voyages)}"><td class="text-muted">Không có chuyến nào</td></tr>
+      </table></div></div>
+    <div class="col-md-4"><div class="card p-3 h-100">
+      <h6><i class="bi bi-exclamation-triangle text-warning"></i> Container lưu bãi lâu (≥ 5 ngày)</h6>
+      <table class="table table-sm mb-0">
+        <tr th:each="o : ${overdue}"><td th:text="${o.no}"></td><td th:text="${o.slot}"></td><td><b th:text="${o.days}"></b> ngày</td></tr>
+        <tr th:if="${#lists.isEmpty(overdue)}"><td class="text-muted">Không có</td></tr>
+      </table></div></div>
+    <div class="col-md-4"><div class="card p-3 h-100">
+      <h6><i class="bi bi-clock-history"></i> Di chuyển gần đây</h6>
+      <table class="table table-sm mb-0">
+        <tr th:each="m : ${recent}"><td th:text="${m.container.containerNo}"></td><td><span class="badge text-bg-info" th:text="${m.moveType}"></span></td>
+          <td th:text="${#temporals.format(m.movedAt, 'dd/MM HH:mm')}"></td></tr>
+        <tr th:if="${#lists.isEmpty(recent)}"><td class="text-muted">Chưa có</td></tr>
+      </table></div></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script th:inline="javascript">
+    const cLabels = /*[[${cLabels}]]*/ [];
+    const cValues = /*[[${cValues}]]*/ [];
+    const yLabels = /*[[${yLabels}]]*/ [];
+    const yPct = /*[[${yPct}]]*/ [];
+    const rLabels = /*[[${rLabels}]]*/ [];
+    const rValues = /*[[${rValues}]]*/ [];
+    new Chart(document.getElementById('chC'), { type: 'doughnut',
+      data: { labels: cLabels, datasets: [{ data: cValues, backgroundColor: ['#94a3b8', '#1b9aaa', '#f59e0b', '#22c55e'] }] } });
+    new Chart(document.getElementById('chY'), { type: 'bar',
+      data: { labels: yLabels, datasets: [{ label: '% lấp đầy', data: yPct, backgroundColor: '#1b9aaa' }] },
+      options: { scales: { y: { beginAtZero: true, max: 100 } }, plugins: { legend: { display: false } } } });
+    new Chart(document.getElementById('chR'), { type: 'bar',
+      data: { labels: rLabels, datasets: [{ label: 'Doanh thu', data: rValues, backgroundColor: '#0f2a43' }] },
+      options: { plugins: { legend: { display: false } } } });
+  </script>
+</section>
+</body>
+</html>

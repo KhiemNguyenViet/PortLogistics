@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head><title th:text="${title}">Danh sách</title></head>
+<body>
+<section>
+  <div class="page-head">
+    <h4 class="m-0" th:text="${title}"></h4>
+    <div class="d-flex gap-2">
+      <input type="search" id="q" class="form-control" placeholder="Tìm nhanh..." style="width:220px">
+      <a class="btn btn-primary" th:href="@{${path} + '/new'}"><i class="bi bi-plus-lg"></i> Thêm mới</a>
+    </div>
+  </div>
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0" id="tbl">
+        <thead>
+          <tr><th>#</th><th th:each="c : ${cols}" th:text="${c.label()}"></th><th></th></tr>
+        </thead>
+        <tbody>
+          <tr th:if="${#lists.isEmpty(rows)}"><td colspan="99" class="text-center text-muted py-4">Chưa có dữ liệu</td></tr>
+          <tr th:each="r : ${rows}">
+            <td th:text="${r.id}"></td>
+            <td th:each="c : ${cols}" th:text="${@crudHelper.get(r, c.path())}"></td>
+            <td class="text-end text-nowrap">
+              <a th:if="${detail}" class="btn btn-sm btn-outline-secondary" title="Xem chi tiết" th:href="@{${path} + '/' + ${r.id} + '/view'}"><i class="bi bi-eye"></i></a>
+              <a class="btn btn-sm btn-outline-primary" title="Sửa" th:href="@{${path} + '/' + ${r.id} + '/edit'}"><i class="bi bi-pencil"></i></a>
+              <form class="d-inline" method="post" th:action="@{${path} + '/' + ${r.id} + '/delete'}" onsubmit="return confirm('Bạn chắc chắn muốn xóa?')">
+                <button class="btn btn-sm btn-outline-danger" title="Xóa"><i class="bi bi-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <script>
+    document.getElementById('q').addEventListener('input', function () {
+      var k = this.value.toLowerCase();
+      document.querySelectorAll('#tbl tbody tr').forEach(function (tr) {
+        tr.style.display = tr.textContent.toLowerCase().indexOf(k) > -1 ? '' : 'none';
+      });
+    });
+  </script>
+</section>
+</body>
+</html>

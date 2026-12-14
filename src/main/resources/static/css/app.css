@@ -1,0 +1,28 @@
+:root { --sb: #0f2a43; --sb2: #17405f; --acc: #1b9aaa; }
+body { background: #f2f5f9; font-size: .93rem; }
+.sidebar { position: fixed; top: 0; bottom: 0; left: 0; width: 240px; background: var(--sb); color: #cfe0ee; overflow-y: auto; padding-bottom: 20px; }
+.sidebar .brand { font-weight: 700; letter-spacing: 1px; color: #fff; padding: 18px 20px; font-size: 1.05rem; border-bottom: 1px solid #ffffff22; }
+.sidebar .menu-title { text-transform: uppercase; font-size: .68rem; letter-spacing: 1px; color: #7fa3c0; padding: 14px 20px 4px; }
+.sidebar a { display: block; color: #cfe0ee; text-decoration: none; padding: 7px 20px; border-left: 3px solid transparent; }
+.sidebar a i { width: 22px; display: inline-block; }
+.sidebar a:hover { background: var(--sb2); color: #fff; }
+.sidebar a.active { background: var(--sb2); color: #fff; border-left-color: var(--acc); }
+.main { margin-left: 240px; padding: 0 28px 40px; }
+.topbar { display: flex; justify-content: flex-end; align-items: center; gap: 14px; padding: 12px 0; }
+.page-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
+.card { border: 0; box-shadow: 0 1px 3px #0001; }
+.table thead th { background: #eaf0f6; font-weight: 600; white-space: nowrap; }
+.kpi { border-left: 4px solid var(--acc); }
+.kpi .v { font-size: 1.7rem; font-weight: 700; }
+.slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.slot { border-radius: 6px; padding: 6px 8px; min-height: 58px; border: 1px solid #cfd8e3; background: #fff; }
+.slot .slot-id { font-size: .72rem; color: #6b7c8c; }
+.slot .slot-c { font-weight: 600; font-size: .78rem; word-break: break-all; }
+.slot-empty { background: #eefaf1; border-color: #b9e3c4; }
+.slot-occupied { background: #fff3e0; border-color: #f2c27b; }
+.slot-reserved { background: #e8f0fe; border-color: #aac4f5; }
+.slot-blocked { background: #eee; color: #999; }
+.login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #0f2a43, #1b9aaa); }
+.login-card { width: 380px; }
+@media print { .sidebar, .topbar, .no-print { display: none !important; } .main { margin: 0; } }
+@media (max-width: 800px) { .sidebar { position: static; width: auto; } .main { margin-left: 0; padding: 0 12px; } }

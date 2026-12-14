@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head><title>Chi tiết lô hàng</title></head>
+<body>
+<section>
+  <div class="page-head">
+    <h4 class="m-0">Lô hàng <span th:text="${s.blNo}"></span></h4>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-secondary" th:href="@{/shipments}">← Danh sách</a>
+      <a class="btn btn-outline-primary" th:href="@{'/shipments/' + ${s.id} + '/edit'}"><i class="bi bi-pencil"></i> Sửa</a>
+      <form th:action="@{/invoices/generate}" method="post" class="m-0">
+        <input type="hidden" name="shipmentId" th:value="${s.id}">
+        <button class="btn btn-success"><i class="bi bi-receipt"></i> Lập hóa đơn</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card p-3 mb-3">
+    <div class="row">
+      <div class="col-md-4"><div class="text-muted">Hướng hàng</div><b th:text="${s.direction}"></b></div>
+      <div class="col-md-4"><div class="text-muted">Trạng thái</div><span class="badge text-bg-primary" th:text="${s.status}"></span></div>
+      <div class="col-md-4"><div class="text-muted">Hải quan</div><span class="badge text-bg-warning" th:text="${s.customsStatus}"></span></div>
+    </div>
+    <hr>
+    <div class="row">
+      <div class="col-md-4"><div class="text-muted">Chuyến tàu</div><span th:text="${s.voyage != null ? s.voyage.label : '-'}"></span></div>
+      <div class="col-md-4"><div class="text-muted">Người gửi</div><span th:text="${s.shipper.name}"></span></div>
+      <div class="col-md-4"><div class="text-muted">Người nhận</div><span th:text="${s.consignee.name}"></span></div>
+    </div>
+    <div class="row mt-2">
+      <div class="col-md-4"><div class="text-muted">Cảng đi → đến</div><span th:text="${s.originPort} + ' → ' + ${s.destPort}"></span></div>
+      <div class="col-md-4"><div class="text-muted">Người tạo</div><span th:text="${s.createdBy}"></span></div>
+    </div>
+    <hr>
+    <div class="d-flex gap-2 align-items-center">
+      <span class="text-muted">Thủ tục hải quan:</span>
+      <form th:action="@{'/shipments/' + ${s.id} + '/customs'}" method="post" class="m-0"><input type="hidden" name="to" value="INSPECTING"><button class="btn btn-sm btn-outline-secondary">Đang kiểm tra</button></form>
+      <form th:action="@{'/shipments/' + ${s.id} + '/customs'}" method="post" class="m-0"><input type="hidden" name="to" value="CLEARED"><button class="btn btn-sm btn-success">Thông quan</button></form>
+      <form th:action="@{'/shipments/' + ${s.id} + '/customs'}" method="post" class="m-0"><input type="hidden" name="to" value="HOLD"><button class="btn btn-sm btn-outline-danger">Tạm giữ</button></form>
+    </div>
+  </div>
+
+  <div class="page-head">
+    <h5 class="m-0">Hàng hóa trong lô</h5>
+    <a class="btn btn-primary btn-sm"
+       th:href="'/shipment-items/new?shipment.id=' + ${s.id} + '&returnUrl=/shipments/' + ${s.id} + '/view'"><i class="bi bi-plus-lg"></i> Thêm hàng</a>
+  </div>
+  <div class="card"><div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Loại hàng</th><th>Mô tả</th><th>SL</th><th>Khối lượng (kg)</th><th>Container</th><th>Trạng thái container</th><th></th></tr></thead>
+      <tbody>
+        <tr th:if="${#lists.isEmpty(items)}"><td colspan="7" class="text-center text-muted py-3">Chưa có hàng. Bấm "Thêm hàng" để gắn hàng và container vào lô.</td></tr>
+        <tr th:each="i : ${items}">
+          <td th:text="${i.cargoType.name}"></td>
+          <td th:text="${i.description}"></td>
+          <td th:text="${i.quantity + ' ' + i.unit}"></td>
+          <td th:text="${@crudHelper.get(i, 'weightKg')}"></td>
+          <td th:text="${i.container != null ? i.container.containerNo : '-'}"></td>
+          <td><span class="badge text-bg-secondary" th:if="${i.container != null}" th:text="${i.container.status}"></span></td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-primary" th:href="'/shipment-items/' + ${i.id} + '/edit?returnUrl=/shipments/' + ${s.id} + '/view'"><i class="bi bi-pencil"></i></a>
+            <form class="d-inline" method="post" th:action="@{'/shipment-items/' + ${i.id} + '/delete'}" onsubmit="return confirm('Xóa dòng hàng này?')">
+              <input type="hidden" name="returnUrl" th:value="'/shipments/' + ${s.id} + '/view'">
+              <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div></div>
+</section>
+</body>
+</html>

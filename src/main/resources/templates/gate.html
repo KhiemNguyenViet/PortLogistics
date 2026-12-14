@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head><title>Cổng ra/vào</title></head>
+<body>
+<section>
+  <div class="page-head"><h4 class="m-0"><i class="bi bi-door-open"></i> Cổng ra / vào</h4></div>
+  <div class="row g-3 mb-3">
+    <div class="col-lg-6"><form class="card p-3 h-100" method="post" th:action="@{/gate/in}">
+      <h6 class="text-success"><i class="bi bi-box-arrow-in-right"></i> Xe VÀO cổng (giao container hàng xuất)</h6>
+      <select name="truckId" class="form-select mb-2" required>
+        <option value="">-- Xe tải --</option>
+        <option th:each="t : ${trucks}" th:value="${t.id}" th:text="${t.label}"></option>
+      </select>
+      <select name="containerId" class="form-select mb-2" required>
+        <option value="">-- Container (đang chờ vào cảng) --</option>
+        <option th:each="c : ${expected}" th:value="${c.id}" th:text="${c.containerNo + ' (' + c.type.code + ')'}"></option>
+      </select>
+      <select name="slotId" class="form-select mb-2" required>
+        <option value="">-- Xếp vào ô bãi --</option>
+        <option th:each="s : ${emptySlots}" th:value="${s.id}" th:text="${s.label}"></option>
+      </select>
+      <input name="note" class="form-control mb-2" placeholder="Ghi chú (số seal, tình trạng...)">
+      <button class="btn btn-success mt-auto">Cho xe vào</button>
+    </form></div>
+    <div class="col-lg-6"><form class="card p-3 h-100" method="post" th:action="@{/gate/out}">
+      <h6 class="text-danger"><i class="bi bi-box-arrow-right"></i> Xe RA cổng (nhận container hàng nhập)</h6>
+      <select name="truckId" class="form-select mb-2" required>
+        <option value="">-- Xe tải --</option>
+        <option th:each="t : ${trucks}" th:value="${t.id}" th:text="${t.label}"></option>
+      </select>
+      <select name="containerId" class="form-select mb-2" required>
+        <option value="">-- Container trong bãi --</option>
+        <option th:each="c : ${inYard}" th:value="${c.id}" th:text="${c.containerNo + ' @ ' + (c.currentSlot != null ? c.currentSlot.label : '')}"></option>
+      </select>
+      <input name="note" class="form-control mb-2" placeholder="Ghi chú">
+      <div class="form-text mb-2">Hệ thống chặn nếu lô hàng nhập chưa được thông quan.</div>
+      <button class="btn btn-danger mt-auto">Cho xe ra</button>
+    </form></div>
+  </div>
+
+  <h5>30 lượt gần nhất</h5>
+  <div class="card"><div class="table-responsive">
+    <table class="table mb-0">
+      <thead><tr><th>Thời gian</th><th>Loại</th><th>Xe</th><th>Container</th><th>Người xử lý</th><th>Ghi chú</th></tr></thead>
+      <tbody>
+        <tr th:if="${#lists.isEmpty(history)}"><td colspan="6" class="text-center text-muted py-3">Chưa có lượt nào</td></tr>
+        <tr th:each="g : ${history}">
+          <td th:text="${#temporals.format(g.gateTime, 'dd/MM/yyyy HH:mm')}"></td>
+          <td><span class="badge" th:classappend="${g.type.name() == 'GATE_IN' ? 'text-bg-success' : 'text-bg-danger'}" th:text="${g.type}"></span></td>
+          <td th:text="${g.truck.plateNo}"></td>
+          <td th:text="${g.container != null ? g.container.containerNo : ''}"></td>
+          <td th:text="${g.processedBy}"></td>
+          <td th:text="${g.note}"></td>
+        </tr>
+      </tbody>
+    </table>
+  </div></div>
+</section>
+</body>
+</html>

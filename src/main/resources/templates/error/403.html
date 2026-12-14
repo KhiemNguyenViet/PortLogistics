@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head><title>Không có quyền</title></head>
+<body>
+<section class="text-center mt-5">
+  <h1 class="display-4">403</h1>
+  <p class="lead">Tài khoản của bạn không có quyền truy cập chức năng này.</p>
+  <a class="btn btn-primary" th:href="@{/}">Về trang chủ</a>
+</section>
+</body>
+</html>
